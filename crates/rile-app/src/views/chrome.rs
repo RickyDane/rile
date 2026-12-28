@@ -839,7 +839,7 @@ pub fn render_browser(ws: &mut Workspace, pane: Entity<Pane>, slot: usize, windo
                 }
                 menu = menu.separator();
             }
-            menu.menu("Copy Folder Path", Box::new(CopyPath))
+            menu.menu("Copy Folder Path", Box::new(CopyFolderPath))
                 .menu("Open in New Tab", Box::new(OpenInNewTab))
                 .menu_with_check("Show Hidden Files", show_hidden, Box::new(ToggleHidden))
                 .menu_with_check("Dual Pane", dual, Box::new(ToggleDualPane))

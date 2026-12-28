@@ -329,6 +329,7 @@ fn build_context_menu(
             .menu_with_icon("New Folder", menu_icon(IconName::FolderPlus), Box::new(NewFolder))
             .menu_with_icon("New File", menu_icon(IconName::FilePlus), Box::new(NewFile))
             .menu_with_icon("Paste", menu_icon(IconName::ClipboardPaste), Box::new(Paste))
+            .menu_with_icon("Copy Folder Path", menu_icon(IconName::Link), Box::new(CopyFolderPath))
             .separator()
             .menu_with_icon("Refresh", menu_icon(IconName::RotateCw), Box::new(Refresh))
             .menu_with_icon("Show / Hide Hidden Files", menu_icon(IconName::Eye), Box::new(ToggleHidden))

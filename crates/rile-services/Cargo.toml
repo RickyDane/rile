@@ -78,9 +78,9 @@ image = { version = "0.25", default-features = false, features = ["png"] }
 
 [target.'cfg(unix)'.dependencies]
 uzers = { version = "0.12", default-features = false, features = ["cache"] }
+libc = "0.2"
 
 [target.'cfg(target_os = "macos")'.dependencies]
-libc = "0.2"
 block2 = "0.6"
 objc2-uniform-type-identifiers = { version = "0.3", default-features = false, features = ["std", "UTType", "UTCoreTypes"] }
 

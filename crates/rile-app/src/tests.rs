@@ -101,7 +101,6 @@ fn platform_keys(keys: &str) -> String {
     match keys {
         "cmd-alt-n" => "ctrl-shift-e".into(),
         "cmd-ctrl-t" => "ctrl-shift-b".into(),
-        "cmd-alt-c" => "ctrl-shift-c".into(),
         "cmd-alt-o" => "ctrl-shift-right".into(),
         "cmd-y" => "f3".into(),
         "cmd-down" => "ctrl-end".into(),
@@ -460,6 +459,77 @@ async fn pdf_page_layout_and_control_scroll_zoom(cx: &mut TestAppContext) {
     vcx.simulate_mouse_move(position, gpui_kit::MouseButton::Left, Modifiers::none());
     vcx.run_until_parked();
     assert_eq!(vcx.debug_bounds("pdf-page-0").unwrap().origin, after_drag.origin);
+}
+
+fn clipboard(cx: &mut TestAppContext) -> Option<String> {
+    cx.update(|cx| cx.read_from_clipboard().and_then(|item| item.text()))
+}
+
+fn set_clipboard(cx: &mut TestAppContext, text: &str) {
+    cx.update(|cx| cx.write_to_clipboard(gpui_kit::ClipboardItem::new_string(text.into())));
+}
+
+#[gpui_kit::test]
+async fn copy_folder_path_ignores_selection(cx: &mut TestAppContext) {
+    let dir = tempfile::tempdir().unwrap();
+    fs::write(dir.path().join("a.txt"), "a").unwrap();
+    let (window, ws) = setup(dir.path(), cx);
+    wait_for_names(cx, window, &ws, &["a.txt"]).await;
+    let folder = cx.update(|cx| ws.read(cx).pane().read(cx).dir_path()).unwrap();
+    let folder = folder.display().to_string();
+
+    press(cx, window, &["cmd-shift-c"]);
+    assert_eq!(clipboard(cx), Some(folder.clone()), "nothing selected");
+
+    press(cx, window, &["down"]);
+    set_clipboard(cx, "before");
+    press(cx, window, &["cmd-shift-c"]);
+    assert_eq!(clipboard(cx), Some(folder.clone()), "a file selected");
+    press(cx, window, &["cmd-alt-c"]);
+    assert_eq!(clipboard(cx), Some(Path::new(&folder).join("a.txt").display().to_string()));
+
+    // A click on the sidebar's empty space leaves the shortcut working.
+    cx.update_window(window, |_, window, cx| window.draw(cx).clear(cx)).unwrap();
+    let mut visual = gpui_kit::VisualTestContext::from_window(window, cx);
+    visual.simulate_click(gpui_kit::point(gpui_kit::px(8.), gpui_kit::px(600.)), Default::default());
+    set_clipboard(cx, "before");
+    press(cx, window, &["cmd-shift-c"]);
+    assert_eq!(clipboard(cx), Some(folder.clone()), "after clicking the sidebar");
+
+    // In a text field the shortcut leaves the clipboard alone, and copying the
+    // field's text still works.
+    press(cx, window, &["cmd-l", "cmd-a"]);
+    set_clipboard(cx, "before");
+    press(cx, window, &["cmd-shift-c"]);
+    assert_eq!(clipboard(cx).as_deref(), Some("before"), "in the path field");
+    press(cx, window, &["cmd-c"]);
+    assert_eq!(clipboard(cx), Some(folder.clone()), "the field's own copy");
+    press(cx, window, &["escape"]);
+
+    // Home has no folder.
+    press(cx, window, &["cmd-shift-h"]);
+    set_clipboard(cx, "before");
+    press(cx, window, &["cmd-shift-c"]);
+    assert_eq!(clipboard(cx).as_deref(), Some("before"), "on Home");
+}
+
+#[gpui_kit::test]
+async fn copy_folder_path_follows_the_active_pane(cx: &mut TestAppContext) {
+    let dir = tempfile::tempdir().unwrap();
+    fs::create_dir(dir.path().join("sub")).unwrap();
+    let (window, ws) = setup(dir.path(), cx);
+    wait_for_names(cx, window, &ws, &["sub"]).await;
+    let root = cx.update(|cx| ws.read(cx).pane().read(cx).dir_path()).unwrap();
+
+    // The second pane opens on the same folder; take it into "sub".
+    press(cx, window, &["cmd-shift-d", "tab"]);
+    wait_for_names(cx, window, &ws, &["sub"]).await;
+    press(cx, window, &["down", "enter"]);
+    wait_for_names(cx, window, &ws, &[]).await;
+    press(cx, window, &["cmd-shift-c"]);
+    assert_eq!(clipboard(cx), Some(root.join("sub").display().to_string()));
+    press(cx, window, &["tab", "cmd-shift-c"]);
+    assert_eq!(clipboard(cx), Some(root.display().to_string()));
 }
 
 #[gpui_kit::test]
