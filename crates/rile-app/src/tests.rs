@@ -1759,11 +1759,14 @@ fn network_share_rasterizes_at_display_resolution(cx: &mut TestAppContext) {
 /// Centering the NAS rack must not change its rounded corners or row details.
 #[gpui_kit::test]
 fn network_share_preserves_server_rack(cx: &mut TestAppContext) {
+    // Only the original style draws both from one rack (others resize it); name it
+    // rather than follow the process-wide style, which defaults to another.
+    let style = rile_core::settings::SymbolStyle::Current;
     let (nas, server) = cx.update(|cx| {
         let renderer = cx.svg_renderer();
         (
-            renderer.render_single_frame(crate::art::image(crate::art::Art::NetworkShare).bytes(), 1.).unwrap(),
-            renderer.render_single_frame(crate::art::image(crate::art::Art::NearbyServer).bytes(), 1.).unwrap(),
+            renderer.render_single_frame(crate::art::image_in(style, crate::art::Art::NetworkShare).bytes(), 1.).unwrap(),
+            renderer.render_single_frame(crate::art::image_in(style, crate::art::Art::NearbyServer).bytes(), 1.).unwrap(),
         )
     });
     let size = nas.size(0);
@@ -1774,8 +1777,8 @@ fn network_share_preserves_server_rack(cx: &mut TestAppContext) {
     let b = server.as_bytes(0).unwrap();
     for y in 22 * scale..59 * scale {
         for x in 8 * scale..48 * scale {
-            // The nearby badge overlaps the rack's upper-right corner.
-            if x >= 39 * scale && y < 25 * scale {
+            // The nearby badge (center 43,24, radius 10) covers part of the top units.
+            if x.abs_diff(43 * scale).pow(2) + y.abs_diff(24 * scale).pow(2) <= (11 * scale).pow(2) {
                 continue;
             }
             let src = (y * width + x) * 4;
