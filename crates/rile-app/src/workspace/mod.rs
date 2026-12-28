@@ -1241,6 +1241,7 @@ impl Render for Workspace {
             .on_action(cx.listener(Self::cut))
             .on_action(cx.listener(Self::paste))
             .on_action(cx.listener(Self::copy_path))
+            .on_action(cx.listener(Self::copy_folder_path))
             .on_action(cx.listener(Self::duplicate))
             .on_action(cx.listener(Self::move_to_trash))
             .on_action(cx.listener(Self::delete_permanently))

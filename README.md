@@ -247,6 +247,8 @@ Changes apply immediately, without a restart. The configuration is `/etc/rile-se
 | `Tab` | Switch panes in dual-pane mode |
 | `F5` / `F6` | Copy / move to the other pane |
 | `Space` | Quick Look |
+| `⇧⌘C` (`Ctrl+Shift+C`) | Copy the current folder's path |
+| `⌥⌘C` (`Ctrl+Alt+C`) | Copy the selected items' paths |
 | `⌘I` | Properties |
 | `⇧⌘P` | Toggle inspector |
 | `⌘/` | Show all shortcuts |

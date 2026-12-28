@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- New shortcut `⇧⌘C` (`Ctrl+Shift+C` on Windows and Linux) copies the path of the folder shown in the active pane, whatever is selected. **Copy Folder Path** in the More options menu now does the same, and is also in the folder's right-click menu.
+- **Copy Path** for selected items moves from `Ctrl+Shift+C` to `Ctrl+Alt+C` on Windows and Linux; it stays `⌥⌘C` on macOS.
+
 ## v0.8.2-beta.3
 
 - Full-color symbols for sidebar places, drives, network and Nearby devices, and folder artwork with embossed glyphs for well-known folders (Applications, Desktop, Documents, Downloads, Music, Pictures and more) in the list, column and icon views.

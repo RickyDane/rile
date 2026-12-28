@@ -41,6 +41,7 @@ actions!(
         ShowProperties,
         OpenInOtherPane,
         CopyPath,
+        CopyFolderPath,
         FocusSearch,
         AdvancedSearch,
         ViewList,
@@ -146,8 +147,11 @@ pub fn bind_keys(cx: &mut App) {
         // ⌘Y is Finder's Quick Look; Ctrl+Y means Redo elsewhere.
         KeyBinding::new(mac_or("cmd-y", "f3"), ToggleQuickLook, Some(FILE_LIST)),
         KeyBinding::new(k("mod-i"), ShowProperties, Some(FILE_LIST)),
-        // Ctrl+Shift+C is Explorer's "Copy as path".
-        KeyBinding::new(mac_or("cmd-alt-c", "ctrl-shift-c"), CopyPath, Some(FILE_LIST)),
+        // The selected items' paths. No Ctrl+Shift equivalent: that one is the
+        // current folder's, below.
+        KeyBinding::new(k("mod-alt-c"), CopyPath, Some(FILE_LIST)),
+        // Anywhere in the window except text fields.
+        KeyBinding::new(k("mod-shift-c"), CopyFolderPath, Some("Workspace && !Input")),
         KeyBinding::new(mac_or("cmd-alt-o", "ctrl-shift-right"), OpenInOtherPane, Some(FILE_LIST)),
         KeyBinding::new("f5", CopyToOtherPane, Some(FILE_LIST)),
         KeyBinding::new("f6", MoveToOtherPane, Some(FILE_LIST)),

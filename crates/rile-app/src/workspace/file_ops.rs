@@ -584,6 +584,14 @@ impl Workspace {
         }
     }
 
+    /// Copies the active pane's folder path, whatever is selected. Does nothing
+    /// on pages that aren't a folder, like Home.
+    pub fn copy_folder_path(&mut self, _: &CopyFolderPath, _: &mut Window, cx: &mut Context<Self>) {
+        if let Some(dir) = self.pane().read(cx).dir_path() {
+            cx.write_to_clipboard(ClipboardItem::new_string(dir.display().to_string()));
+        }
+    }
+
     /// Opens a terminal in the selected folder, else the current one.
     pub(crate) fn open_terminal(&mut self, _: &OpenTerminal, window: &mut Window, cx: &mut Context<Self>) {
         let pane = self.pane().read(cx);

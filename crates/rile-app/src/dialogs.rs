@@ -256,6 +256,8 @@ pub fn open_shortcuts(window: &mut Window, cx: &mut App) {
                     (pick(&["alt-mod-n"], &["shift-mod-e"]), "New file"),
                     (pick(&["mod-backspace"], &["delete"]), if mac { "Move to Trash" } else { "Move to Recycle Bin" }),
                     (pick(&["shift-mod-backspace"], &["shift-delete"]), "Delete permanently"),
+                    (keys(&["alt-mod-c"]), "Copy path of selection"),
+                    (keys(&["shift-mod-c"]), "Copy folder path"),
                     (keys(&["mod-i"]), "Properties"),
                     ("Space".into(), if mac { "Quick Look" } else { "Preview" }),
                     ("Type letters".into(), "Jump to item"),
