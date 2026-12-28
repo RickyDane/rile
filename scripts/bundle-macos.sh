@@ -80,7 +80,17 @@ if [[ "${DMG:-0}" == 1 ]]; then
   cp -R "$APP" "$STAGE/"
   ln -s /Applications "$STAGE/Applications"
   rm -f "$DMG_PATH"
-  hdiutil create -volname "$APP_NAME" -srcfolder "$STAGE" -ov -format UDZO "$DMG_PATH" >/dev/null
+  # The size hdiutil works out itself can be too small ("No space left on device"); the image is
+  # compressed afterwards, so room to spare costs nothing.
+  STAGE_MB=$(du -sm "$STAGE" | cut -f1)
+  FREE_MB=$(df -m "$DIST" | awk 'NR==2 {print $4}')
+  echo "    app: $STAGE_MB MB, free on disk: $FREE_MB MB"
+  # A CI runner's disk can be full of build leftovers; the binary is in the app already.
+  if [[ -n "${CI:-}" && "$FREE_MB" -lt 3000 ]]; then
+    rm -rf target/*/release/deps target/*/release/build target/release/deps target/release/build
+    echo "    freed build leftovers: $(df -m "$DIST" | awk 'NR==2 {print $4}') MB free now"
+  fi
+  hdiutil create -volname "$APP_NAME" -srcfolder "$STAGE" -size "$((STAGE_MB * 2 + 100))m" -ov -format UDZO "$DMG_PATH" >/dev/null
   rm -rf "$STAGE"
   if [[ "$SIGN_IDENTITY" != "-" ]]; then
     codesign --force --timestamp --sign "$SIGN_IDENTITY" "$DMG_PATH"
