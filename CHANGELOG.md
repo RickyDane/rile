@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.8.2-beta.4
 
 - New shortcut `⇧⌘C` (`Ctrl+Shift+C` on Windows and Linux) copies the path of the folder shown in the active pane, whatever is selected. **Copy Folder Path** in the More options menu now does the same, and is also in the folder's right-click menu.
 - **Copy Path** for selected items moves from `Ctrl+Shift+C` to `Ctrl+Alt+C` on Windows and Linux; it stays `⌥⌘C` on macOS.
